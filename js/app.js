@@ -83,12 +83,16 @@ IV Administration, Emergency Response, Health Assessment, Teamwork, MS Office
   }
 
   function populateCountryList() {
-    const list = $('#countryList');
-    list.innerHTML = '';
-    DATA.SUPPORTED_COUNTRIES.forEach((c) => {
+    const sel = $('#inputCountry');
+    if (!sel) return;
+    sel.innerHTML = '';
+    const intl = DATA.SUPPORTED_COUNTRIES.filter((c) => c !== 'India');
+    intl.forEach((c) => {
       const opt = document.createElement('option');
       opt.value = c;
-      list.appendChild(opt);
+      opt.textContent = c;
+      if (c === 'United Arab Emirates') opt.selected = true;
+      sel.appendChild(opt);
     });
   }
 
