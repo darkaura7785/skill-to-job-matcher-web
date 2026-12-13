@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill-to-Job Matcher</title>
+  <meta name="description" content="Benchmark your resume and skills against market roles and open jobs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ══ Sticky Minimal Navbar ═════════════════════════════════════════ -->
+  <header class="navbar" id="navbar">
+    <div class="navbar__inner">
+      <a class="navbar__brand" href="#inputPanel">SkillMatch</a>
+      <nav class="navbar__links" aria-label="Primary navigation">
+        <a class="navbar__link is-active" href="#inputPanel" data-nav="inputPanel">Profile</a>
+        <a class="navbar__link" href="#results" data-nav="results">Role Matches</a>
+        <a class="navbar__link" href="#openingsAnchor" data-nav="openingsAnchor">Openings</a>
+      </nav>
+      <button class="navbar__toggle" id="btnNavToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle menu">
+        <span></span><span></span>
+      </button>
+    </div>
+    <nav class="mobile-drawer" id="mobileNav" aria-label="Mobile navigation" hidden>
+      <a class="mobile-drawer__link" href="#inputPanel">Profile</a>
+      <a class="mobile-drawer__link" href="#results">Role Matches</a>
+      <a class="mobile-drawer__link" href="#openingsAnchor">Openings</a>
+    </nav>
+  </header>
+
+  <div class="shell" id="shell">
+    <!-- ══ Editorial Intro ═════════════════════════════════════════════ -->
+    <section class="masthead">
+      <h1 class="masthead__title">Skill-to-Job Matcher</h1>
+      <p class="masthead__sub">Upload a resume or choose your skills to evaluate role compatibility and browse live openings.</p>
+    </section>
+
+    <!-- ══ Input Tabs ══════════════════════════════════════════════════ -->
+    <section class="panel" id="inputPanel">
+      <div class="tabs" role="tablist" id="mainTabs">
+        <span class="tabs__pill" aria-hidden="true"></span>
+        <button class="tab is-active" role="tab" data-tab="resume" aria-selected="true">Resume</button>
+        <button class="tab" role="tab" data-tab="manual" aria-selected="false">Manual Entry</button>
+      </div>
+
+      <!-- ── Resume tab ─────────────────────────────────────────────── -->
+      <div class="tab-panel is-active" data-panel="resume">
+        <div class="grid grid--split">
+          <div class="panel-card">
+            <h2 class="panel__title">Upload or paste resume</h2>
+            <p class="panel__hint">PDF, DOCX, CSV, and TXT files are parsed locally in your browser.</p>
+            <div class="upload" id="uploadDrop">
+              <input class="input input--file" id="resumeFile" type="file" accept=".pdf,.docx,.csv,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/csv,text/plain" />
+              <p class="upload__status" id="uploadStatus">No file chosen.</p>
+            </div>
+            <textarea id="resumeText" class="textarea" rows="10" spellcheck="false"
+              placeholder="Paste resume text here…"></textarea>
+            <div class="btn-row">
+              <button class="btn btn--ghost" id="btnSample" type="button">Load sample</button>
+              <button class="btn btn--ghost" id="btnClearResume" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2 class="panel__title">Detected profile</h2>
+            <div class="metrics" id="resumeMetrics">
+              <div class="metric"><span class="metric__value" id="mSkills">0</span><span class="metric__label">Skills</span></div>
+              <div class="metric"><span class="metric__value" id="mExp">0</span><span class="metric__label">Years exp</span></div>
+              <div class="metric"><span class="metric__value" id="mIntern">0</span><span class="metric__label">Intern (mo)</span></div>
+              <div class="metric"><span class="metric__value" id="mEdu">—</span><span class="metric__label">Education</span></div>
+            </div>
+            <p class="panel__hint" id="degreeField"></p>
+            <div class="tag-cloud" id="resumeTags"><span class="muted">No skills detected yet.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Manual tab ─────────────────────────────────────────────── -->
+      <div class="tab-panel" data-panel="manual">
+        <div class="panel-card">
+          <h2 class="panel__title">Select skills</h2>
+          <input class="input" id="skillSearch" type="search" placeholder="Filter skills… (e.g. Python, Nursing, Welding)" />
+          <div class="chip-picker" id="skillPicker"></div>
+          <div class="btn-row">
+            <button class="btn btn--ghost" id="btnClearSkills" type="button">Clear selection</button>
+            <span class="muted" id="skillCount">0 selected</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Experience, Education & Market ─────────────────────────── -->
+      <div class="panel-card panel-card--secondary">
+        <div class="grid grid--2-balanced">
+          <div class="field">
+            <div class="field__head">
+              <span class="field__label">Experience level</span>
+              <span class="field__mono" id="expReadout">0 yrs</span>
+            </div>
+            <div class="seg" id="expSeg" role="radiogroup" aria-label="Experience level">
+              <span class="seg__pill" aria-hidden="true"></span>
+              <button class="seg__btn is-active" type="button" data-tier="fresher" data-years="0">Fresher</button>
+              <button class="seg__btn" type="button" data-tier="junior" data-years="2">Junior</button>
+              <button class="seg__btn" type="button" data-tier="mid" data-years="4">Mid</button>
+              <button class="seg__btn" type="button" data-tier="senior" data-years="7">Senior</button>
+            </div>
+            <input class="range" id="inputExp" type="range" min="0" max="20" step="0.5" value="0" aria-label="Experience in years" />
+          </div>
+
+          <div class="grid grid--2-inner">
+            <label class="field">
+              <span class="field__label">Internship (months)</span>
+              <input class="input" id="inputIntern" type="number" min="0" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span class="field__label">Highest education</span>
+              <select class="input" id="inputEdu"></select>
+            </label>
+            <label class="field">
+              <span class="field__label">Target market</span>
+              <select class="input" id="inputScope">
+                <option value="domestic">India (Domestic)</option>
+                <option value="international">International</option>
+              </select>
+            </label>
+            <label class="field" id="countryField" hidden>
+              <span class="field__label">Country</span>
+              <input class="input" id="inputCountry" list="countryList" value="United Arab Emirates" />
+              <datalist id="countryList"></datalist>
+            </label>
+          </div>
+        </div>
+
+        <details class="optional-panel">
+          <summary>Optional suitability filters (Age &amp; Gender)</summary>
+          <p class="optional-panel__note">Modulates physical-demand and statutory suitability (4% and 3% weight) without hiding any role.</p>
+          <div class="grid grid--2-inner optional-panel__grid">
+            <label class="field">
+              <span class="field__label">Age (years)</span>
+              <input class="input" id="inputAge" type="number" min="0" max="70" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span class="field__label">Gender</span>
+              <select class="input" id="inputGender">
+                <option value="neutral">Prefer not to say</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <div class="cta">
+        <button class="btn btn--primary btn--lg" id="btnAnalyse" type="button">Find Matching Roles &amp; Openings</button>
+        <button class="btn btn--ghost" id="btnReset" type="button">Reset</button>
+      </div>
+    </section>
+
+    <!-- ══ Results ════════════════════════════════════════════════════ -->
+    <section class="results" id="results" hidden>
+      <div class="section-head">
+        <h2 class="section-title">Top Role Matches</h2>
+        <p class="section-sub" id="scoringBasis"></p>
+      </div>
+      <div class="role-grid" id="roleGrid"></div>
+
+      <div class="section-head" id="openingsAnchor">
+        <h2 class="section-title">Openings</h2>
+        <p class="section-sub" id="jobStatus"></p>
+      </div>
+
+      <div class="panel-card filter-bar">
+        <label class="field">
+          <span class="field__label">Role</span>
+          <select class="input" id="filterRole"></select>
+        </label>
+        <label class="field">
+          <span class="field__label">Work mode</span>
+          <select class="input" id="filterWorkType">
+            <option value="All">All</option>
+            <option value="Remote">Remote</option>
+            <option value="Hybrid">Hybrid</option>
+            <option value="On-site">On-site</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Market</span>
+          <select class="input" id="filterMarket"></select>
+        </label>
+      </div>
+
+      <details class="optional-panel api-settings">
+        <summary>Optional: Adzuna API keys for local city listings</summary>
+        <div class="grid grid--3 api-settings__grid">
+          <label class="field">
+            <span class="field__label">Adzuna App ID</span>
+            <input class="input" id="adzunaAppId" type="text" placeholder="Optional" />
+          </label>
+          <label class="field">
+            <span class="field__label">Adzuna App Key</span>
+            <input class="input" id="adzunaAppKey" type="password" placeholder="Optional" />
+          </label>
+          <div class="api-settings__btn-wrap">
+            <button class="btn btn--ghost" id="btnApplyApi" type="button">Refresh</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="job-list" id="jobList"></div>
+    </section>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/job_fetcher.js"></script>
+  <script src="js/resume_parser.js"></script>
+  <script src="js/doc_parser.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
